@@ -5,7 +5,7 @@ import com.guymontag.eventapi.exception.EventDTONullValueException;
 import com.guymontag.eventapi.exception.EventNullValueException;
 import com.guymontag.eventapi.exception.FuturEventCompletedException;
 import com.guymontag.eventapi.exception.PastEventPlannedException;
-import com.guymontag.eventapi.dto.response.EventDTOInput;
+import com.guymontag.eventapi.dto.response.EventDTOIncoming;
 import com.guymontag.eventapi.entity.Event;
 import com.guymontag.eventapi.util.EventStatus;
 import com.guymontag.eventapi.util.validator.ConstraintsValidEvent;
@@ -50,7 +50,7 @@ public class ValidatorImplTest {
 
     static Stream<EventDTO> eventDTOWithNullField() {
 
-        EventDTOInput exempleOfEventDTOInput = new EventDTOInput(
+        EventDTOIncoming exempleOfEventDTOIncoming = new EventDTOIncoming(
                 "meeting",
                 Instant.parse("2020-01-01T00:10:00.00Z"),
                 60,
@@ -58,19 +58,19 @@ public class ValidatorImplTest {
                 EventStatus.IN_PROGRESS,
                 "Lausanne");
 
-        EventDTO eventDTONullStartOfEventInput = exempleOfEventDTOInput.copy();
+        EventDTO eventDTONullStartOfEventInput = exempleOfEventDTOIncoming.copy();
         eventDTONullStartOfEventInput.setStartOfEvent(null);
 
-        EventDTO eventDTOInputNullDescription = exempleOfEventDTOInput.copy();
+        EventDTO eventDTOInputNullDescription = exempleOfEventDTOIncoming.copy();
         eventDTOInputNullDescription.setDescription(null);
 
-        EventDTO eventDTOInputNullStatus = exempleOfEventDTOInput.copy();
+        EventDTO eventDTOInputNullStatus = exempleOfEventDTOIncoming.copy();
         eventDTOInputNullStatus.setStatus(null);
 
-        EventDTO eventDTOInputNullLocation = exempleOfEventDTOInput.copy();
+        EventDTO eventDTOInputNullLocation = exempleOfEventDTOIncoming.copy();
         eventDTOInputNullLocation.setLocation(null);
 
-        EventDTO eventDTOInputNullName = exempleOfEventDTOInput.copy();
+        EventDTO eventDTOInputNullName = exempleOfEventDTOIncoming.copy();
         eventDTOInputNullName.setName(null);
 
         return Stream.of(eventDTOInputNullName, eventDTOInputNullDescription, eventDTOInputNullLocation, eventDTOInputNullStatus, eventDTONullStartOfEventInput);
@@ -107,13 +107,13 @@ public class ValidatorImplTest {
     @Test
     void shouldThrowExceptionWhenDTOIsNull() {
         //Arrange
-        EventDTOInput nullEventDTOInput = null;
+        EventDTOIncoming nullEventDTOIncoming = null;
 
         EventDTONullValueException eventDTONullValueExceptionExcepted = new EventDTONullValueException("EventDTO is null");
 
         //Action
         EventDTONullValueException eventDTONullValueExceptionResult =
-                assertThrows(EventDTONullValueException.class, () -> validator.checkFieldsNotNullDTO(nullEventDTOInput));
+                assertThrows(EventDTONullValueException.class, () -> validator.checkFieldsNotNullDTO(nullEventDTOIncoming));
 
         //Assert
         assertEquals(eventDTONullValueExceptionExcepted.getMessage(), eventDTONullValueExceptionResult.getMessage());
@@ -123,7 +123,7 @@ public class ValidatorImplTest {
     @Test
     void shouldThrowExceptionWhenEventIsInThePastAndPlanned() {
         //Arrange
-        EventDTOInput eventInPast = new EventDTOInput(
+        EventDTOIncoming eventInPast = new EventDTOIncoming(
                 "meting",
                 Instant.parse("1999-01-01T00:00:00.00Z"),
                 60,
@@ -146,7 +146,7 @@ public class ValidatorImplTest {
     @Test
     void shouldThrowExceptionWhenEventIsInNearPastAndPlanned() {
         //Arrange
-        EventDTOInput eventInPast = new EventDTOInput(
+        EventDTOIncoming eventInPast = new EventDTOIncoming(
                 "meting",
                 Instant.parse("2020-01-01T00:10:00.00Z").minusNanos(1),
                 60,
@@ -169,7 +169,7 @@ public class ValidatorImplTest {
     @Test
     void shouldPastValidationWhenEventIsInThePassAndCompleted() {
         //Arrange
-        EventDTOInput eventInPast = new EventDTOInput(
+        EventDTOIncoming eventInPast = new EventDTOIncoming(
                 "meting",
                 Instant.parse("1999-01-01T00:00:00.00Z"),
                 60,
@@ -187,7 +187,7 @@ public class ValidatorImplTest {
     @Test
     void shouldThrowExceptionWhenEventIsInFutureAndCompleted() {
         //Arrange
-        EventDTOInput eventInFuture = new EventDTOInput(
+        EventDTOIncoming eventInFuture = new EventDTOIncoming(
                 "meting",
                 Instant.parse("2050-01-01T00:00:00.00Z"),
                 60,
@@ -210,7 +210,7 @@ public class ValidatorImplTest {
     @Test
     void shouldPastValidationWhenEventIsInFuturAndPlanned() {
         //Arrange
-        EventDTOInput eventInFuture = new EventDTOInput(
+        EventDTOIncoming eventInFuture = new EventDTOIncoming(
                 "meting",
                 Instant.parse("2050-01-01T00:00:00.00Z"),
                 60,
@@ -228,7 +228,7 @@ public class ValidatorImplTest {
     @Test
     void shouldPastValidationWhenEventIsNowAndIsPlanned() {
         //Arrange
-        EventDTOInput eventInNow = new EventDTOInput(
+        EventDTOIncoming eventInNow = new EventDTOIncoming(
                 "meting",
                 // the date
                 Instant.parse("2020-01-01T00:10:00.00Z"),

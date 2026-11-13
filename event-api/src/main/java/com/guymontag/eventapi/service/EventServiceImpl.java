@@ -2,8 +2,9 @@ package com.guymontag.eventapi.service;
 
 import com.guymontag.eventapi.dao.EventDAO;
 import com.guymontag.eventapi.dto.response.EventDTO;
+import com.guymontag.eventapi.dto.response.EventDTOOutgoing;
 import com.guymontag.eventapi.exception.*;
-import com.guymontag.eventapi.dto.response.EventDTOInput;
+import com.guymontag.eventapi.dto.response.EventDTOIncoming;
 import com.guymontag.eventapi.entity.Event;
 import com.guymontag.eventapi.util.Convertor;
 import com.guymontag.eventapi.util.DTOType;
@@ -46,7 +47,7 @@ public class EventServiceImpl implements EventService {
         }
         Event evntFound = eventDAO.findById(eventId)
                 .orElseThrow(() -> new EventNotFoundException("Event not found"));
-        return convertor.convertEventToDTO(evntFound,DTOType.INPUT);
+        return convertor.convertEventToDTO(evntFound, DTOType.INPUT);
     }
 
     @Transactional
@@ -73,21 +74,27 @@ public class EventServiceImpl implements EventService {
 
     @Transactional
     @Override
-    public EventDTOInput addEvent(EventDTOInput inputEventDTOInput) {
-        Optional<EventConstraint> conditionOfRejetPassed = validator.newEventTimeCheck(inputEventDTOInput);
+    public EventDTOOutgoing addEvent(EventDTOIncoming eventDTOIncoming) {
+        Optional<EventConstraint> conditionOfRejetPassed = validator.newEventTimeCheck(eventDTOIncoming);
 
         if (conditionOfRejetPassed.isPresent()) {
             throw conditionOfRejetPassed.get().exception().get();
         }
 
-        if (eventDAO.eventExistsByBusinessKey(inputEventDTOInput.getName(), inputEventDTOInput.getStartOfEvent())) {
+        if (eventDAO.eventExistsByBusinessKey(eventDTOIncoming.getName(), eventDTOIncoming.getStartOfEvent())) {
             throw new AlreadyExistEventException("Event already exist");
         }
 
-        Event inputEvent = convertor.convertDTOToEvent(inputEventDTOInput);
+        Event eventIngoing = convertor.convertDTOToEvent(eventDTOIncoming);
 
-        eventDAO.addEvent(inputEvent);
+        Event eventOutgoing = eventDAO.addEvent(eventIngoing);
 
-        return inputEventDTOInput;
+        EventDTO eventDTO = convertor.convertEventToDTO(eventOutgoing, DTOType.OUTPUT);
+
+        if (!(eventDTO instanceof EventDTOOutgoing)) {
+            throw new IllegalStateException("Type of eventDOT must be : EventOutgoing");
+        }
+
+        return (EventDTOOutgoing) eventDTO;
     }
 }

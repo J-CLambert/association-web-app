@@ -4,7 +4,7 @@ import com.guymontag.eventapi.util.EventStatus;
 
 import java.time.Instant;
 
-public class EventDTOInput implements EventDTO{
+public class EventDTOIncoming implements EventDTO{
 
     private String name;
 
@@ -18,7 +18,7 @@ public class EventDTOInput implements EventDTO{
 
     private String location;
 
-    public EventDTOInput(String name, Instant startOfEvent, int duration, String description, EventStatus status, String location) {
+    public EventDTOIncoming(String name, Instant startOfEvent, int duration, String description, EventStatus status, String location) {
         this.name = name;
         this.startOfEvent = startOfEvent;
         this.duration = duration;
@@ -76,7 +76,7 @@ public class EventDTOInput implements EventDTO{
     }
 
     public EventDTO copy() {
-        return new EventDTOInput(
+        return new EventDTOIncoming(
                 this.getName(),
                 this.getStartOfEvent(),
                 this.getDuration(),

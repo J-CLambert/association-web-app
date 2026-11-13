@@ -3,7 +3,7 @@ package com.guymontag.eventapi;
 import com.guymontag.eventapi.controller.EventController;
 import com.guymontag.eventapi.dto.response.EventDTO;
 import com.guymontag.eventapi.exception.EventNotFoundException;
-import com.guymontag.eventapi.dto.response.EventDTOInput;
+import com.guymontag.eventapi.dto.response.EventDTOIncoming;
 import com.guymontag.eventapi.service.EventService;
 import com.guymontag.eventapi.util.EventStatus;
 import org.junit.jupiter.api.Test;
@@ -56,7 +56,7 @@ public class EventControllerTest {
         //Arrange
         Long existingEventId = 42L;
 
-        EventDTOInput eventDTOInputExcepted = new EventDTOInput(
+        EventDTOIncoming eventDTOIncomingExcepted = new EventDTOIncoming(
                 "meting",
                 Instant.now(),
                 60,
@@ -64,14 +64,14 @@ public class EventControllerTest {
                 EventStatus.IN_PROGRESS,
                 "lausanne");
 
-        when(eventService.getEvent(existingEventId)).thenReturn(eventDTOInputExcepted);
+        when(eventService.getEvent(existingEventId)).thenReturn(eventDTOIncomingExcepted);
 
         //Action
 
         EventDTO eventDTOInputResult = eventService.getEvent(existingEventId);
 
         //Assert
-        assertEquals(eventDTOInputExcepted, eventDTOInputResult);
+        assertEquals(eventDTOIncomingExcepted, eventDTOInputResult);
         verify(eventService, times(1)).getEvent(existingEventId);
 
     }

@@ -2,15 +2,17 @@ package com.guymontag.eventapi;
 
 import com.guymontag.eventapi.dao.EventDAO;
 import com.guymontag.eventapi.dto.response.EventDTO;
-import com.guymontag.eventapi.dto.response.EventDTOOutPut;
+import com.guymontag.eventapi.dto.response.EventDTOOutgoing;
 import com.guymontag.eventapi.exception.*;
-import com.guymontag.eventapi.dto.response.EventDTOInput;
+import com.guymontag.eventapi.dto.response.EventDTOIncoming;
 import com.guymontag.eventapi.entity.Event;
 import com.guymontag.eventapi.service.EventServiceImpl;
 import com.guymontag.eventapi.util.Convertor;
 import com.guymontag.eventapi.util.DTOType;
 import com.guymontag.eventapi.util.EventStatus;
 import com.guymontag.eventapi.util.Page;
+import com.guymontag.eventapi.util.validator.EventConstraint;
+import com.guymontag.eventapi.util.validator.ValidatorImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -34,6 +36,9 @@ public class EventServiceTest {
 
     @Mock
     private Convertor convertor;
+
+    @Mock
+    private ValidatorImpl validator;
 
     @InjectMocks
     private EventServiceImpl eventServiceImpl;
@@ -105,7 +110,7 @@ public class EventServiceTest {
 
         eventExpected.setEventId(eventId);
 
-        EventDTOInput eventDTOInputExpected = new EventDTOInput(
+        EventDTOIncoming eventDTOIncomingExpected = new EventDTOIncoming(
                 eventExpected.getName(),
                 eventExpected.getStartOfEvent(),
                 eventExpected.getDuration(),
@@ -115,13 +120,13 @@ public class EventServiceTest {
 
         when(eventDAO.findById(eventId)).thenReturn(Optional.of(eventExpected));
 
-        when(convertor.convertEventToDTO(eventExpected, DTOType.INPUT)).thenReturn(eventDTOInputExpected);
+        when(convertor.convertEventToDTO(eventExpected, DTOType.INPUT)).thenReturn(eventDTOIncomingExpected);
 
         // Action
         EventDTO eventDTOInputResult = eventServiceImpl.getEvent(eventId);
 
         // Assert
-        assertEquals(eventDTOInputExpected, eventDTOInputResult);
+        assertEquals(eventDTOIncomingExpected, eventDTOInputResult);
         verify(eventDAO).findById(eventId);
     }
 
@@ -136,7 +141,7 @@ public class EventServiceTest {
 
         Long totalElements = 200L;
         for (int i = 0; i <= maxSize - 1; i++) {
-            EventDTO eventDTOInput = new EventDTOInput(
+            EventDTO eventDTOInput = new EventDTOIncoming(
                     "meting",
                     Instant.now(),
                     60,
@@ -169,7 +174,7 @@ public class EventServiceTest {
 
         when(eventDAO.getNumberOfEvent()).thenReturn(totalElements);
 
-        when(convertor.convertEventsToDTOs(foundedEvent,DTOType.INPUT)).thenReturn(sendEventDTOs);
+        when(convertor.convertEventsToDTOs(foundedEvent, DTOType.INPUT)).thenReturn(sendEventDTOs);
 
         //Action
         Page<EventDTO> eventPageResult = eventServiceImpl.getEventPage(pageNumber, maxSize);
@@ -229,62 +234,61 @@ public class EventServiceTest {
     void shouldReturnCreatedEventWhenNewEventIsValid() {
 
         //Arrange
-        Event inputEventExpected = new Event(
-                "meting",
+        Long fakeId = 42L;
+
+        EventDTOIncoming eventDTOIncoming = new EventDTOIncoming(
+                "meeting",
                 Instant.parse("1980-04-09T10:15:30.00Z"),
                 60,
+                "description of event",
+                EventStatus.IN_PROGRESS,
+                "Lausanne");
+
+        EventDTOOutgoing eventDTOOutgoingExpected = new EventDTOOutgoing(
+                fakeId,
+                "meeting",
                 Instant.parse("1980-04-09T10:15:30.00Z"),
-                "description of event",
-                EventStatus.IN_PROGRESS,
-                "lausanne");
-
-        Event eventOutputExpected = new Event(
-                "meting",
-                inputEventExpected.getStartOfEvent(),
                 60,
-                inputEventExpected.getDateOfCreation(),
                 "description of event",
                 EventStatus.IN_PROGRESS,
-                "lausanne");
+                "Lausanne");
 
-        long eventId = 42L;
+        Event eventIncoming = new Event(
+                "meeting",
+                Instant.parse("1980-04-09T10:15:30.00Z"),
+                60,
+                "description of event",
+                EventStatus.IN_PROGRESS,
+                "Lausanne"
+        );
 
-        inputEventExpected.setEventId(eventId);
-        eventOutputExpected.setEventId(eventId);
+        Event eventOutgoing = new Event(
+                "meeting",
+                Instant.parse("1980-04-09T10:15:30.00Z"),
+                60,
+                "description of event",
+                EventStatus.IN_PROGRESS,
+                "Lausanne"
+        );
+        eventOutgoing.setEventId(fakeId);
 
-        EventDTOInput eventDTOInputInputExpected = new EventDTOInput(
-                inputEventExpected.getName(),
-                inputEventExpected.getStartOfEvent(),
-                inputEventExpected.getDuration(),
-                inputEventExpected.getDescription(),
-                inputEventExpected.getStatus(),
-                inputEventExpected.getLocation());
+        when(eventDAO.addEvent(eventIncoming)).thenReturn(eventOutgoing);
 
-        EventDTO outputEventDTOInputExpected = new EventDTOOutPut(
-                inputEventExpected.getEventId(),
-                inputEventExpected.getName(),
-                inputEventExpected.getStartOfEvent(),
-                inputEventExpected.getDuration(),
-                inputEventExpected.getDescription(),
-                inputEventExpected.getStatus(),
-                inputEventExpected.getLocation());
+        when(convertor.convertDTOToEvent(eventDTOIncoming)).thenReturn(eventIncoming);
 
+        when(validator.newEventTimeCheck(eventDTOIncoming)).thenReturn(Optional.empty());
 
-        when(eventDAO.addEvent(inputEventExpected)).thenReturn(eventOutputExpected);
-
-        when(convertor.convertDTOToEvent(eventDTOInputInputExpected)).thenReturn(inputEventExpected);
-
-        when(convertor.convertEventToDTO(eventOutputExpected, DTOType.OUTPUT)).thenReturn(outputEventDTOInputExpected);
+        when(convertor.convertEventToDTO(eventOutgoing, DTOType.OUTPUT)).thenReturn(eventDTOOutgoingExpected);
 
         //Action
-        EventDTOInput eventResult = eventServiceImpl.addEvent(eventDTOInputInputExpected);
+        EventDTOOutgoing eventResult = eventServiceImpl.addEvent(eventDTOIncoming);
 
         //Assert
-        assertEquals(outputEventDTOInputExpected, eventResult);
+        assertEquals(eventDTOOutgoingExpected, eventResult);
 
-        verify(convertor, times(1)).convertDTOToEvent(eventDTOInputInputExpected);
+        verify(convertor, times(1)).convertDTOToEvent(eventDTOIncoming);
 
-        verify(convertor, times(1)).convertEventToDTO(eventOutputExpected, DTOType.OUTPUT);
+        verify(convertor, times(1)).convertEventToDTO(eventOutgoing, DTOType.OUTPUT);
 
     }
 
@@ -303,24 +307,25 @@ public class EventServiceTest {
                 EventStatus.IN_PROGRESS,
                 "Lausanne");
 
-        EventDTOInput inputEventDTOInput = new EventDTOInput("meeting",
+        EventDTOIncoming inputEventDTOIncoming = new EventDTOIncoming(
+                "meeting",
                 Instant.parse("1980-04-09T10:15:30.00Z"),
                 60,
                 "description of event",
                 EventStatus.IN_PROGRESS,
                 "Lausanne");
 
-        when(eventDAO.eventExistsByBusinessKey(inputEventDTOInput.getName(), inputEventDTOInput.getStartOfEvent())).thenReturn(true);
+        when(eventDAO.eventExistsByBusinessKey(inputEventDTOIncoming.getName(), inputEventDTOIncoming.getStartOfEvent())).thenReturn(true);
 
         //Action
 
-        AlreadyExistEventException alreadyExistEventExceptionResult = assertThrows(AlreadyExistEventException.class, () -> eventServiceImpl.addEvent(inputEventDTOInput));
+        AlreadyExistEventException alreadyExistEventExceptionResult = assertThrows(AlreadyExistEventException.class, () -> eventServiceImpl.addEvent(inputEventDTOIncoming));
 
         //Assert
 
         assertEquals(alreadyExistEventExceptionExpected.getMessage(), alreadyExistEventExceptionResult.getMessage());
         verify(eventDAO, never()).addEvent(inputEvent);
-        verify(eventDAO, times(1)).eventExistsByBusinessKey(inputEventDTOInput.getName(), inputEventDTOInput.getStartOfEvent());
+        verify(eventDAO, times(1)).eventExistsByBusinessKey(inputEventDTOIncoming.getName(), inputEventDTOIncoming.getStartOfEvent());
 
     }
 }

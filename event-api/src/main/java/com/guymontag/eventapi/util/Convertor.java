@@ -1,10 +1,10 @@
 package com.guymontag.eventapi.util;
 
 import com.guymontag.eventapi.dto.response.EventDTO;
-import com.guymontag.eventapi.dto.response.EventDTOOutPut;
+import com.guymontag.eventapi.dto.response.EventDTOOutgoing;
 import com.guymontag.eventapi.exception.EventDTOListNullValueException;
 import com.guymontag.eventapi.exception.EventListNullValueException;
-import com.guymontag.eventapi.dto.response.EventDTOInput;
+import com.guymontag.eventapi.dto.response.EventDTOIncoming;
 import com.guymontag.eventapi.entity.Event;
 import com.guymontag.eventapi.util.validator.Validator;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,13 +43,13 @@ public class Convertor {
     }
 
 
-    public List<Event> convertDTOsToEvents(List<EventDTOInput> eventDTOInputs) {
+    public List<Event> convertDTOsToEvents(List<EventDTOIncoming> eventDTOIncomings) {
 
-        if (eventDTOInputs == null) {
+        if (eventDTOIncomings == null) {
             throw new EventDTOListNullValueException("list is null");
         }
 
-        return eventDTOInputs.stream().map(eventDTO -> convertDTOToEvent(eventDTO)).toList();
+        return eventDTOIncomings.stream().map(eventDTO -> convertDTOToEvent(eventDTO)).toList();
     }
 
 
@@ -57,7 +57,7 @@ public class Convertor {
     public EventDTO convertEventToDTO(Event event, DTOType dtoType) {
         if (validatorImpl.checkFieldsNotNullEvent(event)) {
             if (dtoType == DTOType.INPUT) {
-                return new EventDTOInput(
+                return new EventDTOIncoming(
                         event.getName(),
                         event.getStartOfEvent(),
                         event.getDuration(),
@@ -65,7 +65,7 @@ public class Convertor {
                         event.getStatus(),
                         event.getLocation());
             } else {
-                return new EventDTOOutPut(
+                return new EventDTOOutgoing(
                         event.getEventId(),
                         event.getName(),
                         event.getStartOfEvent(),
@@ -78,7 +78,7 @@ public class Convertor {
         }
 
         if (validatorImpl.checkFieldsNotNullEvent(event)) {
-            return new EventDTOInput(
+            return new EventDTOIncoming(
                     event.getName(),
                     event.getStartOfEvent(),
                     event.getDuration(),

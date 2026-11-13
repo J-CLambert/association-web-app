@@ -3,7 +3,7 @@ package com.guymontag.eventapi.util.validator;
 import com.guymontag.eventapi.dto.response.EventDTO;
 import com.guymontag.eventapi.exception.EventDTONullValueException;
 import com.guymontag.eventapi.exception.EventNullValueException;
-import com.guymontag.eventapi.dto.response.EventDTOInput;
+import com.guymontag.eventapi.dto.response.EventDTOIncoming;
 import com.guymontag.eventapi.entity.Event;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -59,7 +59,7 @@ public class ValidatorImpl implements Validator {
     }
 
     @Override
-    public Optional<EventConstraint> newEventTimeCheck(EventDTOInput eventInNow) {
+    public Optional<EventConstraint> newEventTimeCheck(EventDTOIncoming eventInNow) {
         return constraintsValidEvent.constraints.stream()
                 .filter(rejectConditions -> rejectConditions.rule().test(eventInNow)).findFirst();
     }
