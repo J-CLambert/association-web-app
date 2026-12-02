@@ -1,6 +1,6 @@
 # EVENT API specification
 
->This project is have as goal to provide basic features for an event-api and to practice.
+>This project is have as goal to provide basic features for an event-api and to practice without LLM to generate code but I'm focusing on unti tests to foster a developement approch compatible with LLMs.
 
 ---
 
