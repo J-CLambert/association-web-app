@@ -204,7 +204,7 @@ public class ValidatorImplTest {
 
         //Assert
         assertEquals(futurEventCompletedExceptionExpected.getMessage(), futurEventCompletedExceptionResult.getMessage());
-
+        assertEquals(futurEventCompletedExceptionExpected.getClass(), futurEventCompletedExceptionResult.getClass());
     }
 
     @Test

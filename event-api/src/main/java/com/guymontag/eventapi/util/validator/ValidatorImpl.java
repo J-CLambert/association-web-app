@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 @Component
 @Lazy
@@ -59,8 +60,12 @@ public class ValidatorImpl implements Validator {
     }
 
     @Override
-    public Optional<EventConstraint> newEventTimeCheck(EventDTOIncoming eventInNow) {
-        return constraintsValidEvent.constraints.stream()
+    public void newEventTimeCheck(EventDTOIncoming eventInNow) {
+        Optional<EventConstraint> eventConstraintO = constraintsValidEvent.constraints.stream()
                 .filter(rejectConditions -> rejectConditions.rule().test(eventInNow)).findFirst();
+        if (eventConstraintO.isPresent()) {
+            EventConstraint eventConstraint = eventConstraintO.get();
+            throw eventConstraint.exception().get();
+        }
     }
 }

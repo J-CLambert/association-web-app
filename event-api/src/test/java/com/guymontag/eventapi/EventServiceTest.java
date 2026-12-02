@@ -292,6 +292,7 @@ public class EventServiceTest {
 
     }
 
+    // may be remove test shouldThrowExceptionWhenEventAlreadyExist()
     @Test
     void shouldThrowExceptionWhenEventAlreadyExist() {
 

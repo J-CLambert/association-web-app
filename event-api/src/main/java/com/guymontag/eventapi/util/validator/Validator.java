@@ -11,5 +11,5 @@ public interface Validator {
 
     boolean checkFieldsNotNullDTO(EventDTO eventDTOInput);
 
-    Optional<EventConstraint> newEventTimeCheck(EventDTOIncoming eventInNow);
+    void newEventTimeCheck(EventDTOIncoming eventInNow);
 }
