@@ -276,8 +276,6 @@ public class EventServiceTest {
 
         when(convertor.convertDTOToEvent(eventDTOIncoming)).thenReturn(eventIncoming);
 
-        when(validator.newEventTimeCheck(eventDTOIncoming)).thenReturn(Optional.empty());
-
         when(convertor.convertEventToDTO(eventOutgoing, DTOType.OUTPUT)).thenReturn(eventDTOOutgoingExpected);
 
         //Action

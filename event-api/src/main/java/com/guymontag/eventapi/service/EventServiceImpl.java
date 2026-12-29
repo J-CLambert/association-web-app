@@ -75,11 +75,7 @@ public class EventServiceImpl implements EventService {
     @Transactional
     @Override
     public EventDTOOutgoing addEvent(EventDTOIncoming eventDTOIncoming) {
-        Optional<EventConstraint> conditionOfRejetPassed = validator.newEventTimeCheck(eventDTOIncoming);
-
-        if (conditionOfRejetPassed.isPresent()) {
-            throw conditionOfRejetPassed.get().exception().get();
-        }
+        validator.newEventTimeCheck(eventDTOIncoming);
 
         if (eventDAO.eventExistsByBusinessKey(eventDTOIncoming.getName(), eventDTOIncoming.getStartOfEvent())) {
             throw new AlreadyExistEventException("Event already exist");

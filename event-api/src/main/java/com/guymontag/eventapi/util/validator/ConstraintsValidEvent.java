@@ -23,7 +23,7 @@ public class ConstraintsValidEvent {
 
             new EventConstraint(
                     eventDTO -> eventDTO.getStartOfEvent().isBefore(Instant.now(clock)) && (eventDTO.getStatus() == EventStatus.PLANNED),
-                    () -> trhow new PastEventPlannedException("Event cannot be planned and be in the past")),
+                    () ->  new PastEventPlannedException("Event cannot be planned and be in the past")),
             new EventConstraint(
                     eventDTO -> eventDTO.getStartOfEvent().isAfter(Instant.now(clock)) && (eventDTO.getStatus() == EventStatus.COMPLETED),
                     () -> new FuturEventCompletedException("Event cannot be completed and be in the future"))

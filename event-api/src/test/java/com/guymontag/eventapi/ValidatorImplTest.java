@@ -178,10 +178,8 @@ public class ValidatorImplTest {
                 null);
 
         //Action
-        Optional<EventConstraint> rejectedCondition = validator.newEventTimeCheck(eventInPast);
-
         //Assert
-        assertTrue(rejectedCondition.isEmpty());
+        assertDoesNotThrow(()-> validator.newEventTimeCheck(eventInPast));
     }
 
     @Test
@@ -219,10 +217,8 @@ public class ValidatorImplTest {
                 null);
 
         //Action
-        Optional<EventConstraint> rejectedCondition = validator.newEventTimeCheck(eventInFuture);
-
         //Assert
-        assertTrue(rejectedCondition.isEmpty());
+        assertDoesNotThrow(()->validator.newEventTimeCheck(eventInFuture));
     }
 
     @Test
@@ -239,10 +235,8 @@ public class ValidatorImplTest {
 
 
         //Action
-        Optional<EventConstraint> rejectedCondition = validator.newEventTimeCheck(eventInNow);
-
         //Assert
-        assertTrue(rejectedCondition.isEmpty());
+        assertDoesNotThrow(()-> validator.newEventTimeCheck(eventInNow));
     }
 
 }
