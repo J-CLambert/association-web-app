@@ -1,6 +1,6 @@
 package com.guymontag.eventapi.controller;
 
-import com.guymontag.eventapi.model.dto.EventDTO;
+import com.guymontag.eventapi.dto.response.EventDTO;
 import com.guymontag.eventapi.service.EventService;
 import com.guymontag.eventapi.util.Page;
 import org.slf4j.Logger;

@@ -1,10 +1,15 @@
 package com.guymontag.eventapi.util.validator;
 
-import com.guymontag.eventapi.model.dto.EventDTO;
-import com.guymontag.eventapi.model.entity.Event;
+import com.guymontag.eventapi.dto.response.EventDTO;
+import com.guymontag.eventapi.dto.response.EventDTOIncoming;
+import com.guymontag.eventapi.entity.Event;
+
+import java.util.Optional;
 
 public interface Validator {
     boolean checkFieldsNotNullEvent(Event event);
 
-    boolean checkFieldsNotNullDTO(EventDTO eventDTO);
+    boolean checkFieldsNotNullDTO(EventDTO eventDTOInput);
+
+    void newEventTimeCheck(EventDTOIncoming eventInNow);
 }

@@ -1,18 +1,29 @@
 package com.guymontag.eventapi.util.validator;
 
+import com.guymontag.eventapi.dto.response.EventDTO;
 import com.guymontag.eventapi.exception.EventDTONullValueException;
 import com.guymontag.eventapi.exception.EventNullValueException;
-import com.guymontag.eventapi.model.dto.EventDTO;
-import com.guymontag.eventapi.model.entity.Event;
+import com.guymontag.eventapi.dto.response.EventDTOIncoming;
+import com.guymontag.eventapi.entity.Event;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
+
+import java.time.Clock;
+import java.util.Optional;
+import java.util.function.Supplier;
 
 @Component
 @Lazy
 public class ValidatorImpl implements Validator {
 
+    private Clock clock;
+    private ConstraintsValidEvent constraintsValidEvent;
 
-    public ValidatorImpl() {
+    @Autowired
+    public ValidatorImpl(Clock clock, ConstraintsValidEvent constraintsValidEvent) {
+        this.clock = clock;
+        this.constraintsValidEvent = constraintsValidEvent;
     }
 
     //Validation
@@ -33,18 +44,28 @@ public class ValidatorImpl implements Validator {
     }
 
 
-    public boolean checkFieldsNotNullDTO(EventDTO eventDTO) {
+    public boolean checkFieldsNotNullDTO(EventDTO eventDTOInput) {
 
-        if (eventDTO == null) {
+        if (eventDTOInput == null) {
             throw new EventDTONullValueException("EventDTO is null");
         }
 
-        boolean nameIsNotNull = eventDTO.getName() != null;
-        boolean startOfEventIsNotNull = eventDTO.getStartOfEvent() != null;
-        boolean descriptionIsNotNull = eventDTO.getDescription() != null;
-        boolean statusIsNotNull = eventDTO.getStatus() != null;
-        boolean locationIsNotNull = eventDTO.getLocation() != null;
+        boolean nameIsNotNull = eventDTOInput.getName() != null;
+        boolean startOfEventIsNotNull = eventDTOInput.getStartOfEvent() != null;
+        boolean descriptionIsNotNull = eventDTOInput.getDescription() != null;
+        boolean statusIsNotNull = eventDTOInput.getStatus() != null;
+        boolean locationIsNotNull = eventDTOInput.getLocation() != null;
 
         return nameIsNotNull && startOfEventIsNotNull && descriptionIsNotNull && statusIsNotNull && locationIsNotNull;
+    }
+
+    @Override
+    public void newEventTimeCheck(EventDTOIncoming eventInNow) {
+        Optional<EventConstraint> eventConstraintO = constraintsValidEvent.constraints.stream()
+                .filter(rejectConditions -> rejectConditions.rule().test(eventInNow)).findFirst();
+        if (eventConstraintO.isPresent()) {
+            EventConstraint eventConstraint = eventConstraintO.get();
+            throw eventConstraint.exception().get();
+        }
     }
 }

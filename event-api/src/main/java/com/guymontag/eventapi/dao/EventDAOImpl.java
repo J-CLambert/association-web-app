@@ -1,6 +1,6 @@
-package com.guymontag.eventapi.view.dao;
+package com.guymontag.eventapi.dao;
 
-import com.guymontag.eventapi.model.entity.Event;
+import com.guymontag.eventapi.entity.Event;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import org.slf4j.Logger;
@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,5 +57,29 @@ public class EventDAOImpl implements EventDAO {
 
         TypedQuery<Long> numberEventQ = entityManager.createQuery("SELECT COUNT(e) FROM Event e", Long.class);
         return numberEventQ.getSingleResult();
+    }
+
+    @Override
+    public boolean eventExistsByBusinessKey(String name, Instant startOfEvent) {
+
+        String jpqlWhereNameAndStartOfEvent = "SELECT Event e FROM Event WHERE name=:eventName AND startOfEvent=:eventStartOfEvent";
+
+        TypedQuery<Event> byIdQuery = entityManager.createQuery(jpqlWhereNameAndStartOfEvent, Event.class);
+
+        byIdQuery.setParameter("name", name);
+
+        byIdQuery.setParameter("eventStartOfEvent", startOfEvent);
+
+        return !byIdQuery.getResultList().isEmpty();
+    }
+
+    @Override
+    public Event addEvent(Event inputEvent) {
+
+        TypedQuery<Event> byIdQuery = entityManager.createQuery("SELECT Event e FROM Event WHERE id=:eventId", Event.class);
+
+        byIdQuery.setParameter("eventId", inputEvent.getEventId());
+
+        return byIdQuery.getSingleResult();
     }
 }

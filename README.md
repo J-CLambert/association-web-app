@@ -1,6 +1,6 @@
 # EVENT API specification
 
->The goal of this project is to provide basic features for an event-api and to practice.
+>This project is have as goal to provide basic features for an event-api and to practice.
 
 ---
 

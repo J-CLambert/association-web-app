@@ -1,12 +1,12 @@
-package com.guymontag.eventapi.model.dto;
+package com.guymontag.eventapi.dto.response;
 
-import com.guymontag.eventapi.exception.EventNullValueException;
-import com.guymontag.eventapi.model.entity.Event;
 import com.guymontag.eventapi.util.EventStatus;
 
 import java.time.Instant;
 
-public class EventDTO {
+public class EventDTOOutgoing implements EventDTO {
+
+    private Long id;
 
     private String name;
 
@@ -20,13 +20,18 @@ public class EventDTO {
 
     private String location;
 
-    public EventDTO(String name, Instant startOfEvent, int duration, String description, EventStatus status, String location) {
+    public EventDTOOutgoing(Long id, String name, Instant startOfEvent, int duration, String description, EventStatus status, String location) {
+        this.id = id;
         this.name = name;
         this.startOfEvent = startOfEvent;
         this.duration = duration;
         this.description = description;
         this.status = status;
         this.location = location;
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public String getName() {
@@ -77,5 +82,14 @@ public class EventDTO {
         this.location = location;
     }
 
-
+    public EventDTO copy() {
+        return new EventDTOOutgoing(
+                this.getId(),
+                this.getName(),
+                this.getStartOfEvent(),
+                this.getDuration(),
+                this.getDescription(),
+                this.getStatus(),
+                this.getLocation());
+    }
 }
