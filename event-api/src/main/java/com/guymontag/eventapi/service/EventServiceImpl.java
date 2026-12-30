@@ -11,6 +11,8 @@ import com.guymontag.eventapi.util.DTOType;
 import com.guymontag.eventapi.util.Page;
 import com.guymontag.eventapi.util.validator.EventConstraint;
 import com.guymontag.eventapi.util.validator.Validator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,8 @@ public class EventServiceImpl implements EventService {
     private final Convertor convertor;
 
     private final Validator validator;
+
+    private static final Logger log = LoggerFactory.getLogger(EventServiceImpl.class);
 
     @Autowired
     public EventServiceImpl(EventDAO eventDAO, Convertor convertor, Validator validator) {
@@ -48,6 +52,10 @@ public class EventServiceImpl implements EventService {
         Event evntFound = eventDAO.findById(eventId)
                 .orElseThrow(() -> new EventNotFoundException("Event not found"));
         return convertor.convertEventToDTO(evntFound, DTOType.INPUT);
+
+        log.info("get event: {}", eventFound);
+
+        return convertor.convertEventToDTO(eventFound);
     }
 
     @Transactional
@@ -68,6 +76,8 @@ public class EventServiceImpl implements EventService {
                 eventDAO.getEventPage(pageNumber, maxSize), DTOType.INPUT);
 
         Page<EventDTO> eventDTOPage = new Page<>(eventDTOInputs, pageNumber, maxSize, totalEvent);
+
+        log.info("get page with : pageNumber: {}, maxSize: {}, totalEvent: {}", pageNumber, maxSize, totalEvent);
 
         return eventDTOPage;
     }
